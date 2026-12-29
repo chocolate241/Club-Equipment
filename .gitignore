@@ -1,0 +1,20 @@
+# Dependencies
+node_modules/
+
+# Runtime data & uploaded photos
+data/
+uploads/
+
+# Local test & legacy files
+test.jpg
+server_old.js
+
+# Secrets & environment
+.env
+.env.*
+
+# Logs, temp & OS files
+*.log
+*.tmp
+.DS_Store
+Thumbs.db
