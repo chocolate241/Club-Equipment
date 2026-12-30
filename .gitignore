@@ -18,3 +18,12 @@ server_old.js
 *.tmp
 .DS_Store
 Thumbs.db
+
+# Database backups and private configuration
+*.sqlite*
+*.db
+*.dump
+*.bak
+*-key.txt
+supabase-url.txt
+backups/

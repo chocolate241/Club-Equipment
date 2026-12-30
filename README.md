@@ -1,36 +1,30 @@
-# Club-Equipment — Kho thiết bị CLB
+# AI LAB — Kho thiết bị CLB
 
-Web app và API nội bộ hỗ trợ chụp ảnh nhận diện, phân loại và quản lý kho thiết bị cho câu lạc bộ (mở rộng được các tính năng cho mượn/giới hạn thiết bị) bằng Codex CLI (`@openai/codex`).
+Ứng dụng quản lý thiết bị, kệ, mượn trả và lịch sử thao tác. Thành viên đăng nhập bằng MSSV và PIN do quản lý cấp. DeepSeek hỗ trợ nhận diện ảnh và xử lý câu lệnh quản lý.
 
-## Yêu cầu
+## Cài đặt trên máy mới
 
-- Node.js (đã kiểm tra trên Windows).
-- `@openai/codex` CLI tại `~/.tools/node/node_modules/@openai/codex/bin/codex.js` (có thể chỉnh biến `CODEX` trong `server.js`).
-- Quyền/đăng nhập Codex CLI sẵn trên máy chạy server.
+1. Cài Node.js 24 và chạy `npm ci` tại thư mục dự án.
+2. Tạo dự án Supabase riêng. Trên cơ sở dữ liệu trống, chạy lần lượt `lab.sql`, `members.sql` và `member-history.sql` trong SQL Editor. Không chạy lại các tệp này trên kho đang dùng.
+3. Tạo thư mục `data` và cấu hình máy chủ theo bảng dưới. Mỗi tệp chứa một giá trị. Có thể dùng biến môi trường thay thế.
+4. Chạy `node photos.js` để tạo bucket riêng tư `lab-equipment`, sau đó chạy `node server.js` hoặc mở `Start-AI-LAB.cmd` trên Windows. Lần khởi động đầu với cơ sở dữ liệu trống và thư mục mới tạo 7 tủ trống.
 
-## Cài đặt
+| Tệp trong data/ | Biến môi trường | Nội dung |
+| --- | --- | --- |
+| supabase-url.txt | SUPABASE_URL | URL dự án Supabase, bắt buộc |
+| supabase-key.txt | SUPABASE_SECRET_KEY | Secret key dành riêng cho máy chủ, bắt buộc |
+| deepseek-key.txt | DEEPSEEK_API_KEY | Khóa DeepSeek cho nhận diện và chat |
+| lan-host.txt | | IPv4 của máy chủ để mở thêm truy cập cùng mạng nội bộ |
 
-```powershell
-npm install
-```
+## Sử dụng
 
-## Chạy server
+- Mở [Quản lý](http://127.0.0.1:8317/admin) trên máy chủ. Trang này không yêu cầu mật khẩu. Chỉ cho phép người quản lý sử dụng máy và không chuyển tiếp địa chỉ loopback qua proxy.
+- Vào Quản lý → Thành viên để cấp tài khoản. Thành viên mở địa chỉ IPv4 của máy chủ trên cổng 8317. Kết nối HTTP chỉ phù hợp để thử nghiệm trên mạng tin cậy.
+- Bật Tự lưu để lưu một thiết bị mỗi ảnh. Chọn Tự động để xếp theo model, tên hoặc thẻ. Nếu chưa xác định được tủ, chọn thủ công.
+- Ảnh nhận diện và câu lệnh chat được gửi tới DeepSeek. Kiểm tra đề xuất trước khi duyệt lệnh thay đổi kho.
 
-Đặt biến môi trường `LOCAL_API_KEY` rồi khởi động `server.js`:
+## Dữ liệu và sao lưu
 
-```powershell
-$env:LOCAL_API_KEY = "mat-khau-api-cua-ban"
-node server.js
-```
+Supabase lưu dữ liệu kho, thành viên, nhật ký và ảnh. Máy chủ giữ bản sao ảnh trong `uploads/`. Thư mục `data/` chứa cấu hình riêng, mã truy cập nội bộ, phiên đăng nhập và bí mật dùng để xác minh PIN trong `sessions.sqlite`. Khi chuyển máy, dừng máy chủ cũ và sao lưu an toàn cả hai thư mục. Nếu mất bí mật xác minh, cần đặt lại PIN. Chỉ chạy một máy chủ trên mỗi kho.
 
-Server mặc định lắng nghe tại `http://127.0.0.1:8317`. Thư mục `data/`, `uploads/` và file `data/devices.json` sẽ được tự động tạo khi chạy lần đầu.
-
-> **Lưu ý khi mở trên điện thoại:** Trình duyệt yêu cầu `localhost` hoặc **HTTPS** để cấp quyền camera. Có thể dùng Cloudflare Tunnel hoặc reverse proxy HTTPS trỏ về `http://127.0.0.1:8317`.
-
-## API endpoints
-
-- `GET /health` — Kiểm tra trạng thái server (không cần key).
-- `GET /` — Giao diện web (`public/index.html`, không cần key).
-- `GET /api/devices` — Danh sách thiết bị đã lưu (yêu cầu `Authorization: Bearer <LOCAL_API_KEY>`).
-- `GET /api/devices/:id/image` — Lấy ảnh của thiết bị (yêu cầu Bearer key).
-- `POST /api/classify` — Gửi 1–3 ảnh (base64 data URL) để AI phân loại và lưu thiết bị (yêu cầu Bearer key).
+Git không chứa dữ liệu vận hành. Không đưa tệp cấu hình, bản sao cơ sở dữ liệu hoặc ảnh thiết bị vào commit.

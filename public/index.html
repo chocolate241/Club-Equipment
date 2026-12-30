@@ -1,414 +1,1184 @@
-
-<!DOCTYPE html>
-<html lang="vi">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Kho thiết bị</title>
+<!doctype html>
+<html lang="vi"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>AI LAB • Kho thiết bị</title>
 <style>
 *{box-sizing:border-box}
-[hidden]{display:none!important}
-:root{font-family:system-ui,sans-serif;color:#20332d;background:#f3f6f4}
-body{margin:0}
-header,main{max-width:850px;margin:auto;padding:20px}
-header{display:flex;justify-content:space-between;align-items:center}
-h1{font-size:24px;margin:0}
-h2{font-size:18px;margin:0 0 12px}
-section{background:white;border:1px solid #dce5df;border-radius:18px;padding:16px;margin-bottom:16px}
-input,button,select{font:inherit;padding:12px;border:1px solid #ccd8d0;border-radius:10px}
-input,select{min-width:0;background:white;color:inherit}
-button{background:#e9f0eb;color:#20332d;font-weight:600;cursor:pointer}
-button:disabled{opacity:.45;cursor:default}
-.primary{background:#156b4b;color:white;border-color:#156b4b}
-.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-.row input{flex:1}
-.wide{width:100%;margin-top:8px}
-video{width:100%;max-height:52vh;background:#18241f;border-radius:12px;object-fit:contain}
-#status{margin:12px 0 0;color:#276346;min-height:24px}
-#error{color:#b42318;overflow-wrap:anywhere;margin-top:8px}
-#list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:12px}
-.device{display:flex;gap:12px;align-items:center;border:1px solid #e1e9e3;padding:12px;border-radius:13px;min-width:0}
-.device img{width:96px;height:96px;object-fit:cover;border-radius:9px;background:#edf2ee}
-.device div{min-width:0;overflow-wrap:anywhere}
-.device strong{display:block}
-.caption{font-size:13px;color:#5a6c61}
-.tag{display:inline-block;font-size:12px;border-radius:6px;padding:3px 6px;margin:4px 4px 0 0;background:#e8f1eb;color:#286649}
-#count{font-size:13px;color:#52705e}
-@media(max-width:480px){header,main{padding:14px}h1{font-size:22px}}
+html{overflow-x:clip;scrollbar-gutter:stable;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{margin:0;background:#e6e8eb;color:#202327;font:15px/1.45 "Segoe UI",system-ui,sans-serif}
+#app{max-width:490px;margin:auto;background:white;min-height:100svh;padding:20px 20px 110px;overflow-x:clip}
+button,input,select{font:inherit;color:inherit;border:0;background:none;min-width:0}
+button{cursor:pointer;min-height:46px;font-weight:600;padding:0}
+button:active{opacity:.65}
+header,.flex,.search,nav,.row,.tools{display:flex;align-items:center;justify-content:space-between;gap:10px}
+header{margin-bottom:23px}
+header b{font-size:19px;letter-spacing:-.6px;display:flex;align-items:center;gap:9px}
+header b:before{content:"";width:22px;height:21px;background:repeating-linear-gradient(90deg,#3146cb 0 5px,transparent 5px 8px);transform:skew(-18deg);margin-left:4px}
+small,.sub{display:block;color:#626875;font-weight:400;font-size:13px}
+h1{font-size:32px;letter-spacing:-1.4px;line-height:1.13;margin:0 0 18px}
+h2{font-size:19px;margin:12px 0}
+.search,input,select{background:#f2f3f5;border-radius:10px;padding:12px;font-size:16px;width:100%;min-height:48px}
+.search input{background:none;padding:0;min-height:24px}
+.search{color:#505660}
+svg{width:22px;height:22px;flex:none}
+.tools{margin:12px 0 6px}
+.tools select{background:none;padding:0;max-width:50%;font-weight:650}
+.tools button{font-size:14px;color:#3847bd}
+.row{width:100%;text-align:left;padding:13px 0;gap:13px}
+.row+.row{border-top:1px solid #edf0f3}
+.row strong{font-weight:620;display:block;font-size:16px;letter-spacing:-.25px}
+.row small{margin-top:4px}
+.copy{flex:1;overflow-wrap:anywhere}
+.art{width:60px;height:60px;display:grid;place-items:center;background:#f2f3f5;border-radius:9px;flex:none}
+.art svg{width:94%;height:94%}
+.status{color:#17664c;font-size:13px;white-space:nowrap}
+.away{color:#a04420}
+nav{position:fixed;inset:auto 0 0;margin-inline:auto;background:#fff;border-top:1px solid #e4e6eb;width:min(100%,490px);padding:10px 17px calc(10px + env(safe-area-inset-bottom));z-index:2}
+nav button{display:grid;justify-items:center;align-content:center;gap:3px;flex:1;font-size:12px;color:#606776}
+nav .active,.link{color:#3346c6}
+.primary,nav .scan{background:#3448c9;color:white;border-radius:11px;padding:12px;font-size:15px;display:flex;align-items:center;justify-content:center;gap:8px}
+nav .scan{flex:1.35;white-space:nowrap}
+.back{color:#3949bb}
+.big{height:175px;width:100%;margin:10px 0 20px}
+.big svg{width:160px}
+form,.stack{display:grid;gap:15px}
+label{display:grid;gap:6px;font-weight:600;min-width:0}
+label input,label select{font-weight:400}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.intake-fields{grid-template-columns:minmax(0,1fr) minmax(88px,.38fr)}
+.intake-preview{height:112px}
+.intake-status{margin:0}
+.submit-row{display:grid;gap:8px}
+.submit-row .primary:disabled{opacity:.65}
+.shelf-actions{display:flex;gap:18px;margin-top:18px}
+.danger{color:#9b2d25}
+.danger.primary{background:#9b2d25;color:white}
+.shelf-description{padding:10px 0;margin:0}
+.notice{background:#eef4ff;padding:12px;margin:12px 0;color:#294299}
+.preview{width:100%;height:190px;object-fit:contain}
+.art img{width:100%;height:100%;object-fit:contain;min-height:0}
+@media(max-width:360px){#app{padding-inline:13px}.art{width:47px;height:47px}.row{gap:8px}.row strong{font-size:14px}nav{padding-inline:8px}.status{font-size:12px}}
+header{margin-bottom:16px}
+.switch,.filters,.shutter{display:flex;align-items:center;gap:10px;margin:12px 0}
+.switch button{flex:1;border-bottom:2px solid #eee;color:#606574}
+.switch .chosen{color:#3448c9;border-color:#3448c9}
+.view{position:relative;height:clamp(265px,52svh,520px);overflow:hidden;border-radius:16px;background:#151a28;color:white}
+.view video,.scene{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.scene{display:grid;place-items:center;background:radial-gradient(ellipse at 45% 40%,#49515e,#141a28)}
+.scene[hidden]{display:none}
+.scene .big{background:none;margin:0;height:68%;transform:rotate(-18deg);filter:drop-shadow(0 16px 9px #10162085)}
+.scene svg{width:72%}
+.focus{position:absolute;inset:13% 10% 18%}
+.focus{mask:none;border:0;background:linear-gradient(white,white) top left,linear-gradient(white,white) bottom left,linear-gradient(white,white) top right,linear-gradient(white,white) bottom right;background-size:25px 3px;background-repeat:no-repeat}
+.focus:after{content:"";position:absolute;inset:0;background:inherit;background-size:3px 25px}
+#hint{position:absolute;bottom:0;left:0;right:0;text-align:center;background:#111925aa;padding:12px;font-size:13px}
+.shutter{display:grid;grid-template-columns:1fr 72px 1fr;margin-top:18px}
+.snap{height:72px;border:3px solid #3448c9;background:#3448c9;border-radius:50%;box-shadow:inset 0 0 0 5px white}
+.filters select{padding:8px}
+.tools{margin:0}
+.tag{color:#4053a1;overflow-wrap:anywhere}
+img.art{object-fit:contain}
+summary{cursor:pointer;min-height:46px;padding:12px 0;color:#3448c9}
+.flex b{max-width:65%;overflow-wrap:anywhere;text-align:right}
+.flex h1{margin:0;font-size:27px}
+.flex+form,p+form{margin-top:18px}
+@media(max-width:350px){nav .scan{font-size:13px;padding-inline:5px}.flex h1{font-size:23px}.view{height:clamp(230px,43svh,520px)}}
+dialog{border:0;border-radius:20px 20px 0 0;margin:auto auto 0;width:min(100%,490px);max-width:100%;max-height:88svh;padding:0 20px calc(24px + env(safe-area-inset-bottom));color:inherit;overscroll-behavior:contain;overflow-x:hidden}
+dialog::backdrop{background:#10172b66}
+body:has(dialog[open]){overflow:hidden}
+.sheetHead{position:sticky;top:0;z-index:1;background:white;padding:9px 0}
+.sheetHead h2{margin:0}
+#sound{display:flex;align-items:center;gap:6px;color:#525e75;font-size:13px}
+.context{padding:10px 12px;background:#f2f4fc;border-radius:9px;font-size:14px}
+.context small{margin-top:3px}
+.row .copy{overflow-wrap:anywhere}
+@media(prefers-reduced-motion:no-preference){
+ button{transition:opacity .13s,transform .15s ease-out,color .15s,background-color .15s}
+ button:active{transform:scale(.975)}
+ dialog[open]{animation:rise .3s cubic-bezier(.18,.86,.28,1)}
+ dialog[open]::backdrop{animation:appear .18s ease-out}
+ details[open] .stack{animation:unfold .22s ease-out}
+ .notice{animation:confirm .32s ease-out}
+ .snap:active{transform:scale(.87)}
+ @keyframes rise{from{transform:translateY(100%)}}
+ @keyframes unfold{from{clip-path:inset(0 0 100% 0)}to{clip-path:inset(0)}}
+ @keyframes confirm{from{background:#b8d9ff;transform:scale(.97)}60%{transform:scale(1.012)}}
+ @keyframes appear{from{opacity:0}}
+}
+
+.admin #app,.admin nav{max-width:840px;width:100%}
+.admin nav{grid-template-columns:repeat(3,1fr)}
+.metrics{display:grid;grid-template-columns:repeat(3,1fr);background:#eff4ff;margin-bottom:20px;padding:14px 4px}
+.metrics button{display:grid;gap:4px;color:#35466a;font-size:13px}
+.metrics b{font-size:24px;color:#1a328a}
+.log{padding:16px 0;border-bottom:1px solid #dde4ee;overflow-wrap:anywhere}
+.log small,.log strong{display:block;margin:4px 0}
+.log summary{color:#364dca;cursor:pointer}
+.log p{white-space:pre-wrap}
+header a{font-size:13px;color:#3146c2}
+@media(max-width:405px){.admin header b{font-size:15px}.admin header{gap:4px}.admin header button{font-size:13px;padding-inline:2px}} .user-tools{display:flex;flex-wrap:wrap;gap:0 16px}.user-tools button{min-height:42px}.user-tools [data-do=delete]{color:#b53025}.admin [data-do=members]{width:100%;text-align:left;border-bottom:1px solid #dde4ee;margin-bottom:16px;padding:12px 0}
+
+.stock-links,.stock-actions,.step,.capture-tools,.capture-tools label{display:flex;align-items:center}
+.stock-links{border-block:1px solid #e4e9ef;justify-content:space-between;margin:0 0 16px}
+.stock-links button,.admin .stock-links [data-do=members]{width:auto;margin:0;padding:0;border:0;font-size:14px;min-height:44px;color:#3549b8}
+.stock-line{border-top:1px solid #e6eaf0;padding:4px 0 10px;display:grid;align-items:center;gap:0 16px;grid-template-columns:minmax(0,1fr) 365px}
+.stock-actions{gap:8px;justify-content:space-between}
+.stock-actions>select{flex:1;padding:6px;min-height:42px;border-radius:6px}
+.stock-actions>.link{font-size:14px;min-width:38px}
+.stock-actions [data-do=lend]{background:#eaf0ff;color:#243ea9;padding:0 10px;border-radius:6px;min-height:42px}
+.step{background:#f2f3f5;border-radius:6px}
+.step button{min-width:36px;font-size:20px;min-height:42px;color:#3249c7}
+.step button:disabled{color:#a5acba}
+.step input{width:38px;padding:0;text-align:center;min-height:40px;appearance:textfield}
+.step input::-webkit-inner-spin-button{appearance:none}
+.stock-line .copy{min-width:0}
+.stock-line .tag:empty{display:none}
+.stock-line .row{justify-content:flex-start}
+#stock-feedback:not(:empty),#progress:not(:empty){display:block;color:#1b6357;padding:8px 0;overflow-wrap:anywhere}
+.capture-tools{gap:16px;margin:0 0 10px}
+.capture-tools select{flex:1}
+.capture-tools label{gap:8px;font-size:15px;font-weight:600;white-space:nowrap}
+.capture-tools input{min-height:0;width:22px;height:22px;accent-color:#3448c9}
+.identity{margin:0;font-size:13px}
+.capture-tools~.view{height:clamp(160px,calc(100svh - 445px),510px)}
+.admin .shutter{max-width:460px;margin-inline:auto}
+@media(max-width:720px){.stock-line{grid-template-columns:1fr}.stock-line .row{padding:9px 0}.stock-line .art{width:48px;height:48px}}
+@media(max-width:380px){.stock-actions{gap:4px}.step button{min-width:31px}.stock-actions [data-do=lend]{padding:0 5px}.stock-links button,.admin .stock-links [data-do=members]{font-size:13px}}
+#progress:not(:empty){white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:13px;min-height:34px;padding:4px 0;color:#374972}
+.capture-tools{margin-bottom:2px}
+#progress:has(+.view){max-width:100%}
+.stock-actions button:focus-visible,.stock-actions input:focus-visible{outline:2px solid #3448c9}
+.shutter button:disabled{opacity:.48}
+
+.ask-lab{flex:none;color:#2643bc;padding:0 12px;border-left:1px solid #cfd6e4;font-size:14px;min-height:34px}
+.admin .search:has(.ask-lab){padding:6px 0 6px 12px}
+#assistant{width:min(100%,630px);max-width:100%;height:min(82dvh,700px);max-height:94dvh;padding:12px 18px calc(14px + env(safe-area-inset-bottom));margin:auto auto 0;border:0;border-radius:16px 16px 0 0;background:white;color:#14213b;overflow:hidden}
+#assistant[open]{display:grid;grid-template-rows:auto 1fr auto auto auto;gap:8px}
+#assistant::backdrop{background:#14203966}
+#thread{overflow-y:auto;min-height:0;overscroll-behavior:contain;border-block:1px solid #e7ebf0;padding:10px 0}
+#thread>div{white-space:pre-wrap;overflow-wrap:anywhere;font-size:15px;line-height:1.5;margin:6px 0 16px}
+#thread .mine{background:#eef2ff;color:#20368f;border-radius:12px 12px 2px 12px;margin-left:auto;width:fit-content;max-width:90%;padding:9px 14px}
+.pick-result{display:block;width:100%;border-bottom:1px solid #ebeff5;padding:9px 0;text-align:left;color:#2944b4;font-size:14px}
+#command{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;margin:0}
+#command button{padding-inline:18px}
+#presets,.approve{display:flex;gap:14px;align-items:center}
+#presets{justify-content:space-between;gap:4px}
+#presets button,#scope button{font-size:13px;min-height:38px;color:#3548be}
+#scope:empty{display:none}
+#scope button{max-width:100%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;background:#f2f5fb;padding:0 12px;border-radius:8px}
+.approve{margin-top:10px}
+@media(min-width:700px){#assistant{margin:auto;border-radius:16px}}
+
+.admin .inventory-view{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;column-gap:10px}
+.inventory-view>*{grid-column:1/-1}
+.inventory-view>.filters{grid-column:1;margin:6px 0}
+.inventory-view>.tools{grid-column:2;margin:0}
+.inventory-view>.tools select{max-width:100%;font-size:14px;min-height:42px}
+.inventory-view>.filters select{min-height:42px;font-size:16px}
+.inventory-view>.tools small{display:none}
+.inventory-view .stock-links{margin-bottom:9px}
+.inventory-view>.flex h1{font-size:22px;margin:4px 0}
+@media(max-width:540px){.inventory-view>.tools{width:78px}.inventory-view>.tools select{font-size:13px}.inventory-view .filters{gap:5px}.inventory-view>.filters select{padding:4px}}
+
+.admin .inventory-view{display:block}
+.inventory-view:not(.filtering)>.filters,.inventory-view:not(.filtering)>.tools{display:none}
+.inventory-view.filtering>.tools{width:100%;justify-content:flex-end}
+.inventory-view.filtering>.tools select{max-width:160px}
+.brief,.extra-row{display:flex;align-items:center;justify-content:space-between}
+.brief button,.extra-row button{min-height:39px;font-size:13px}
+.stock-line{display:block;padding:0}
+.stock-line .row{padding:11px 0;gap:11px}
+.stock-line .row strong{font-size:15px}
+.stock-line .art{height:44px;width:44px;object-fit:cover;border-radius:6px}
+.stock-num{font-variant-numeric:tabular-nums;font-size:14px;color:#3047ad}
+.caret{font-size:17px;color:#707987}
+[aria-expanded=true] .caret{transform:rotate(180deg)}
+.extra-row{justify-content:flex-end;gap:24px}
+.menu-items{display:grid}
+.menu-items button{text-align:left;min-height:52px;border-top:1px solid #e8ebf0}
+.admin header{margin-bottom:10px}
+@media(min-width:650px){.admin .stock-line .row{padding:9px 0}.stock-actions{justify-content:end}.stock-actions>select{max-width:260px}}
+
+.inventory-view .search{position:sticky;top:0;z-index:1;box-shadow:0 -12px white,0 5px white;background:#f2f4f8}
+.inventory-view.filtering>.tools{justify-content:space-between;margin-bottom:6px}
+.inventory-view.filtering>.tools select{width:47%;font-size:15px}
+.available{display:flex;align-items:center;font-size:14px;gap:6px;white-space:nowrap}
+.available input{width:18px;min-height:18px;accent-color:#3448c9}
+.applied button{font-size:13px;min-height:34px;background:#edf1ff;padding:4px 9px;margin-bottom:8px;border-radius:5px;max-width:100%;overflow-wrap:anywhere}
+.stock-line .copy strong{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;line-height:1.3}
+.stock-line .copy small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stock-line .stock-num{font-size:13px;white-space:nowrap;color:#166348}
+.stock-line .zero{color:#953e1e}
+.stock-line .caret{font-weight:400}
+@media(max-width:360px){.stock-line .row{gap:7px}.ask-lab{padding-inline:7px;font-size:13px}.stock-line .stock-num{font-size:12px}}
+
+nav button,nav .scan{display:flex;flex:1;align-items:center;justify-content:center;gap:6px;font-size:13px;background:transparent;color:#586377;border-radius:9px;padding:0 4px}
+nav button[aria-current=page]{background:#edf1ff;color:#2642b5}
+nav .scan[aria-current=page]{color:white;background:#3448c9}
+.admin nav button,.admin nav .scan{flex-direction:column;gap:3px;font-size:12px}
+header a{text-decoration:none;color:#56637b}
+@media(max-width:360px){.admin nav .scan{font-size:12px}}
 </style>
-</head>
-<body>
-<header>
-<h1>Kho thiết bị</h1>
-<span id="count">Chưa kết nối</span>
-</header>
-<main>
-<section id="login">
-<h2>Kết nối máy chủ</h2>
-<div class="row">
-<input type="password" id="key" placeholder="API key nội bộ" autocomplete="off">
-<button class="primary" id="connect">Kết nối</button>
-</div>
-<div id="loginError" class="caption"></div>
-</section>
-<div id="app" hidden>
-<section>
-<h2>Nhận diện thiết bị</h2>
-<video id="video" autoplay playsinline muted hidden></video>
-<div class="row">
-<button id="camera" class="primary">Mở camera</button>
-<button id="capture" class="primary" hidden>Chụp & phân loại</button>
-<button id="closeCamera" hidden>Đóng camera</button>
-<button id="choose">Chọn ảnh có sẵn</button>
-</div>
-<input type="file" id="file" accept="image/*" hidden>
-<button id="cancel" class="wide" hidden>Hủy phiên chụp thêm</button>
-<div id="status" role="status">Sẵn sàng chụp</div>
-<div id="error" role="alert"></div>
-</section>
-<section>
-<div class="row">
-<h2 style="flex:1;margin:0">Danh sách thiết bị</h2>
-<button id="refresh">Làm mới</button>
-</div>
-<input id="search" class="wide" placeholder="Tìm tên, model hoặc tag">
-<select id="filter" class="wide" aria-label="Lọc tag"></select>
-<div id="list" style="margin-top:14px"></div>
-</section>
-</div>
-</main>
+<div id="app"><header><b>AI LAB</b><button id="sound" aria-pressed="true">Âm báo bật</button></header><main></main><nav></nav></div>
+<dialog aria-labelledby="sheetTitle"><div class="sheetHead flex"><h2 id="sheetTitle"></h2><button class="link" data-do="close">Đóng</button></div><section id="sheetContent"></section></dialog>
+<script defer src="/vendor/jsQR-1.4.0.js"></script>
 <script>
-const $ = id => document.getElementById(id);
+const admin=location.pathname==='/admin';
+document.body.classList.toggle('admin',admin);
+document.querySelector('header b').textContent=admin?'AI LAB · Quản lý':'AI LAB';
+document.querySelector('header').insertAdjacentHTML('beforeend',admin?'<button class="link" data-do="management">Quản lý ☰</button>':'<a href="/logout">Đăng xuất</a>');
+const main=document.querySelector('main'), nav=document.querySelector('nav');
+const paths={
+  search:'M16 16l5 5 M18 10a8 8 0 1 1-16 0 8 8 0 0 1 16 0',
+  stock:'M3 8l9-5 9 5v10l-9 5-9-5z M3 8l9 5 9-5 M12 13v10 M8 5l9 5',
+  scan:'M3 8V3h5 M16 3h5v5 M3 16v5h5 M16 21h5v-5 M2 12h20',
+  loans:'M3 7h18l-5-5 M21 17H3l5 5'
+};
+function icon(key){return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+paths[key]+'"/></svg>'}
+function date(offset=0){
+ return new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Ho_Chi_Minh'}).format(Date.now()+offset*86400000);
+}
+const esc=value=>String(value).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const remaining=i=>i.available??i.qty-loans.reduce((n,l)=>n+(l.item===i.id?l.qty:0),0);
+const code=i=>'LAB-'+String(i.id+1).padStart(3,'0');
+const pretty=d=>d?d.split('-').reverse().join('/'):'Chưa hẹn';
+const overdue=l=>l.qty&&l.due&&l.due<date();
+const button=(action,label,id='',style='link')=>'<button type="button" class="'+style+'" data-do="'+action+'" data-id="'+id+'">'+label+'</button>';
+const back=target=>button(target,'‹ Quay lại');
+const option=(value,label,chosen)=>'<option value="'+esc(value)+'" '+(value===chosen?'selected':'')+'>'+esc(label)+'</option>';
+const shelfOptions=value=>shelves.map(s=>option(s,s,value)).join('');
+const uniqueTags=()=>[...new Set(items.flatMap(i=>i.tags))].sort();
+const tagText=i=>i.tags.map(t=>'#'+esc(t)).join(' ');
 
-let key = '', stream = null, draft = null, busy = false;
-let devices = [], photoUrls = new Map(), generation = 0;
-
-async function api(url, options = {}) {
-    const response = await fetch(url, {
-        ...options,
-        cache: 'no-store',
-        headers: {
-            Authorization: 'Bearer ' + key,
-            ...(options.headers || {})
-        }
-    });
-
-    if (!response.ok) {
-        const data = await response.json().catch(() => ({}));
-        throw new Error(data.error || 'HTTP ' + response.status);
-    }
-
-    return response;
+const image=(i,big=false)=>i.photo?'<img class="art '+(big?'big':'')+'" src="'+esc(i.photo)+(big?'':'?thumb=1')+'" loading="lazy" alt="">':icon('stock');
+let selected=0,record=0,screen='scan',filter='',tag='',query='',order='name',mode='photo',photo='',stream=null,session=0,historyMode=false;
+let intakeShelf='',queuedPhoto=false,photoQueue=[],readingPhoto=false,managedShelf='';
+let recognitionTask=Promise.resolve();
+function stopCamera(){
+ session++;
+ stream?.getTracks().forEach(track=>track.stop());
+ stream=null;
+}
+async function camera(){
+ const current=++session;
+ const video=main.querySelector('video');
+ const hint=main.querySelector('#hint');
+ try{
+  const source=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'}}});
+  if(current!==session){source.getTracks().forEach(t=>t.stop());return}
+  stream=source;video.srcObject=source;
+  await video.play();
+  if(current!==session)return;
+  main.querySelector('.scene').hidden=true;
+  hint.textContent=mode==='photo'?'Đặt thiết bị trong khung':'Đưa mã QR vào khung';
+  if(mode==='qr'){
+   let detector;
+   try{if(window.BarcodeDetector)detector=new BarcodeDetector({formats:['qr_code']})}catch{}
+   const detect=async()=>{
+    if(current!==session)return;
+    try{
+     const value=detector?(await detector.detect(video))[0]?.rawValue:
+      decodeQr(video,video.videoWidth,video.videoHeight,640);
+     if(current!==session)return;
+     if(value&&lookup(value))return;
+    }catch{}
+    setTimeout(detect,400);
+   };
+   detect();
+  }
+ }catch{
+  if(current===session)hint.textContent=mode==='photo'?'Nhấn nút chụp để mở camera, hoặc chọn ảnh':'Chụp tem QR hoặc chọn ảnh có mã';
+ }
+}
+function decodeQr(source,width,height,maxSize){
+ if(!width||!height||typeof window.jsQR!=='function')return '';
+ const ratio=Math.min(1,maxSize/Math.max(width,height));
+ const canvas=document.createElement('canvas');
+ canvas.width=Math.max(1,Math.round(width*ratio));
+ canvas.height=Math.max(1,Math.round(height*ratio));
+ const context=canvas.getContext('2d',{willReadFrequently:true});
+ context.drawImage(source,0,0,canvas.width,canvas.height);
+ const pixels=context.getImageData(0,0,canvas.width,canvas.height);
+ return window.jsQR(pixels.data,pixels.width,pixels.height)?.data||'';
+}
+async function readQrPhoto(file){
+ const hint=main.querySelector('#hint');
+ const current=session;
+ hint.textContent='Đang đọc mã QR…';
+ try{
+  const bitmap=await createImageBitmap(file);
+  let value;
+  try{value=decodeQr(bitmap,bitmap.width,bitmap.height,1600)}finally{bitmap.close()}
+  if(current!==session)return;
+  if(value)lookup(value);
+  else hint.textContent='Không đọc được mã. Chụp gần hơn hoặc nhập mã dưới tem.';
+ }catch{
+  if(current===session)hint.textContent='Không đọc được ảnh. Hãy chọn ảnh khác hoặc nhập mã.';
+ }
+}
+function lookup(value){
+ const found=items.find(i=>code(i)===value.trim().toUpperCase());
+ if(!found){main.querySelector('#hint').textContent='Không tìm thấy mã trong kho';return false}
+ selected=found.id;cue('scan');render('item');return true;
+}
+let fast=true,reviewOnce=false,editFromList=false
+function sameShelf(device){
+ const key=v=>String(v||'').normalize('NFD').replace(/\p{M}/gu,'').toLowerCase().replace(/đ/g,'d').replace(/[^a-z0-9]+/g,' ').trim()
+ const model=v=>key(v).replaceAll(' ','')
+ const tags=i=>(i.tags||[]).map(key).filter(t=>t&&!['khac','thiet bi','dien tu','linh kien','phu kien','do dung'].includes(t))
+ const m=model(device.model),name=key(device.name),brand=key(device.brand),types=tags(device)
+ let best=0,votes=new Map()
+ for(const item of items){
+  if(!shelves.includes(item.location))continue
+  const sameBrand=brand&&brand===key(item.brand)
+  const compatible=!brand||!key(item.brand)||sameBrand
+  const exact=m.length>=2&&m===model(item.model)&&compatible
+  const sameName=name.length>=2&&name===key(item.name)
+  const known=tags(item)
+  const common=types.filter(t=>known.includes(t))
+  const score=exact?100+(sameBrand?10:0)+(sameName?5:0):sameName?80:common.length?30+(common.includes(types[0])?10:0)+common.length:0
+  if(!score||score<best)continue
+  if(score>best){best=score;votes.clear()}
+  votes.set(item.location,(votes.get(item.location)||0)+1)
+ }
+ const ranked=[...votes].sort((a,b)=>b[1]-a[1])
+ return ranked.length&&ranked[0][1]!==ranked[1]?.[1]?ranked[0][0]:''
 }
 
-function status(message) {
-    $('status').textContent = message;
+function cameraTools(){
+ if(mode!=='photo')return
+ if(!shelves.includes(intakeShelf))intakeShelf=''
+ main.querySelector('.view').insertAdjacentHTML('beforebegin','<div class="capture-tools"><select aria-label="Kệ nhận thiết bị" id="destination">'+option('','Tự động',intakeShelf)+shelfOptions(intakeShelf)+'</select><label><input type="checkbox" id="instant">Tự lưu</label></div><div id="progress" role="status"></div>')
+ const toggle=main.querySelector('#instant'),dest=main.querySelector('#destination')
+ toggle.checked=fast&&profile?.ai!==false
+ toggle.disabled=profile?.ai===false
+ const status=main.querySelector('#progress')
+ const explain=()=>status.textContent=toggle.checked?(dest.value?'Mỗi ảnh tự lưu 1 thiết bị vào kệ đã chọn.':'Xếp cùng tủ với thiết bị cùng loại.'):'Kiểm tra thông tin trước khi lưu.'
+ explain()
+ toggle.onchange=()=>{fast=toggle.checked;explain()}
+ dest.onchange=()=>{intakeShelf=dest.value;explain()}
+}
+async function captured(message=''){
+ const toggle=main.querySelector('#instant')
+ if(saving)return;
+ if(!toggle?.checked||profile?.ai===false)return render('add',message)
+ const progress=main.querySelector('#progress'),dest=main.querySelector('#destination')
+ const chosen=dest.value,src=photo
+ const controls=[...main.querySelectorAll('button,select,input')].filter(el=>!el.disabled)
+ saving=true
+ controls.forEach(el=>el.disabled=true)
+ let data,done=false
+ try{
+  progress.textContent='Đang nhận diện…'+(queuedPhoto?' · Còn '+photoQueue.length+' ảnh':'')
+  data=await request('classify',{images:[src],preview:true})
+  if(data.need_more||!data.name?.trim())throw Error(data.next_photo||'Ảnh chưa rõ. Kiểm tra trước khi lưu.')
+  const shelf=chosen||sameShelf(data)
+  if(!shelf)throw Error('Chưa xác định được tủ phù hợp. Chọn tủ cho ảnh này.')
+  progress.textContent='Đang lưu '+data.name+' · '+shelf
+  const change={kind:'add',name:data.name,model:data.model,brand:data.brand,tags:data.tags.map(t=>t.trim().replace(/\s+/g,'_')).join(' '),qty:1,location:shelf,photo:src,revision}
+  let result
+  try{result=await request('change',change)}catch(err){
+   if(err.status!==409)throw err
+   setData(await request('state'))
+   change.location=chosen||sameShelf(data)
+   if(!shelves.includes(change.location))throw Error('Kệ đã thay đổi. Chọn lại kệ.')
+   result=await request('change',{...change,revision})
+  }
+  setData(result)
+  if(queuedPhoto)photoQueue.shift()
+  photo=''
+  done=true
+  progress.textContent='Đã lưu · '+change.location+' · '+data.name
+  cue('done')
+ }catch(err){
+  reviewOnce=true
+  render('add')
+  reviewOnce=false
+  const form=main.querySelector('form')
+  if(data){
+   form.elements.namedItem('name').value=data.name||''
+   form.elements.brand.value=data.brand||''
+   form.elements.model.value=data.model||''
+   form.elements.tags.value=(data.tags||[]).map(t=>'#'+t.replace(/\s+/g,'_')).join(' ')
+  }
+  showError(err.message)
+ }finally{
+  saving=false
+  controls.forEach(el=>el.disabled=false)
+ }
+ if(done&&queuedPhoto){
+  queuedPhoto=false
+  if(photoQueue.length){progress.textContent='Đang đọc ảnh tiếp theo…';await openNextPhoto()}else main.querySelector('[data-do=resume-photos]')?.remove()
+ }
+}
+let expanded=-1,filtersOpen=false,onlyAvailable=false
+function stockRow(i){
+ const free=remaining(i),held=i.qty-free
+ const head='<article class="stock-line" data-stock="'+i.id+'"><button type="button" class="row" data-do="'+(admin?'expand':'item')+'" data-id="'+i.id+'" aria-expanded="'+(expanded===i.id)+'">'+image(i)+'<span class="copy"><strong>'+esc(i.name)+'</strong><small>'+esc(i.location)+' · '+code(i)+'</small></span><span class="stock-num '+(free?'':'zero')+'">'+(free?'Còn '+free+'/'+i.qty:'Hết')+'</span><span class="caret" aria-hidden="true">'+(admin?'⌄':'›')+'</span></button>'
+ if(!admin||expanded!==i.id)return head+'</article>'
+ return head+
+ '<div class="stock-actions"><select aria-label="Kệ của '+esc(i.name)+'" data-move>'+shelfOptions(i.location)+'</select><div class="step"><button data-do="minus" data-id="'+i.id+'" aria-label="Giảm tổng" '+(free?'':'disabled')+'>−</button><input type="number" inputmode="numeric" data-total aria-label="Tổng số lượng" min="'+held+'" max="999" value="'+i.qty+'"><button data-do="plus" data-id="'+i.id+'" aria-label="Tăng tổng" '+(i.qty>=999?'disabled':'')+'>+</button></div>'+
+ (free?button('lend','Mượn',i.id):held?button('giveback','Trả',i.id):'<small>Hết</small>')+button('modify','Sửa',i.id)+'</div><div class="extra-row">'+button('item','Hồ sơ',i.id)+(held&&free?button('giveback','Nhận trả',i.id):'')+button('ask-item','Hỏi AI',i.id)+'</div></article>'
+}
+async function stockChange(id,qty,location){
+ const i=items[id],msg=main.querySelector('#stock-feedback')
+ if(saving||!admin||!i)return
+ if(!Number.isInteger(qty)||qty<i.qty-remaining(i)||qty>999){
+  msg.textContent='Tổng phải từ '+(i.qty-remaining(i))+' đến 999.';list();return
+ }
+ if(i.qty===qty&&i.location===location)return
+ saving=true
+ main.querySelector('#list').inert=true
+ msg.textContent='Đang lưu…'
+ try{
+  setData(await request('change',{kind:'edit',revision,item:id,name:i.name,location,qty,brand:i.brand,model:i.model,serial:i.serial,report:i.report,tags:i.tags.join(' ')}))
+  msg.textContent=i.name+' · '+(qty===i.qty?'Đã chuyển sang '+location:'Tổng '+i.qty+' → '+qty)
+  cue('done')
+ }catch(err){
+  msg.textContent=err.message
+  if(err.status===409)setData(await request('state'))
+ }finally{
+  saving=false
+  main.querySelector('#list').inert=false
+  list()
+ }
+}
+const room=document.createElement('dialog')
+room.id='assistant'
+room.setAttribute('aria-label','Trợ lý kho')
+room.innerHTML='<div class="flex"><b>Trợ lý kho · DeepSeek</b><button type="button" class="link" id="dismiss">Đóng</button></div><div id="thread" role="log"></div><div id="scope"></div><div id="presets"><button>Tổng quan kho</button><button>Đang mượn</button><button>Quá hạn</button></div><form id="command"><input maxlength="400" autocomplete="off" aria-label="Yêu cầu" placeholder="Ví dụ: chuyển LAB-001 sang Tủ 2"><button class="primary">Gửi</button></form>'
+if(admin)document.body.append(room)
+const thread=room.querySelector('#thread'),command=room.querySelector('form'),promptBox=command.querySelector('input')
+let focusItem=null,pinned=false,chatBusy=false,draftTicket=null
+function contextItem(id,lock=false){
+ focusItem=id;pinned=lock
+ const scope=room.querySelector('#scope')
+ scope.replaceChildren()
+ if(items[id]){
+  const clear=document.createElement('button')
+  clear.textContent=(lock?'Đã chọn · ':'Đang nói về · ')+code(items[id])+' '+items[id].name+' ×'
+  clear.onclick=()=>contextItem(null)
+  scope.append(clear)
+ }
+}
+function say(text,own=false){
+ const entry=document.createElement('div')
+ entry.className=own?'mine':'answer'
+ entry.textContent=text
+ thread.append(entry)
+ while(thread.children.length>24)thread.firstChild.remove()
+ thread.scrollTop=thread.scrollHeight
+ return entry
+}
+function openAssistant(){
+ if(!admin)return
+ if(!thread.children.length)say('Hỏi vị trí, số lượng hoặc giao việc. Ví dụ “Cho An mượn 1 LAB-001”, “Tăng LAB-002 thêm 3”. Chỉ gửi nội dung bạn gõ cho DeepSeek.')
+ room.showModal()
+ promptBox.focus()
+ thread.scrollTop=thread.scrollHeight
+}
+function pending(on){
+ chatBusy=on
+ room.querySelectorAll('#presets button,#command button,#scope button,.pick-result').forEach(el=>el.disabled=on)
+}
+async function askLab(text){
+ text=text.trim()
+ if(chatBusy||!text)return
+ draftTicket?.remove()
+ draftTicket=null
+ pending(true)
+ say(text,true)
+ promptBox.value=''
+ const entry=say('Đang kiểm tra kho…')
+ try{
+  const result=await request('assistant',{text,focus:focusItem,pinned})
+  entry.textContent=result.text
+  if(result.focus!=null)contextItem(result.focus);else if(result.rows?.length>1)contextItem(null)
+  for(const row of result.rows||[]){
+   const pick=document.createElement('button')
+   pick.className='pick-result'
+   pick.textContent=row.text
+   pick.onclick=()=>{
+    contextItem(row.id,true)
+    promptBox.value=''
+    promptBox.placeholder='Ví dụ: tăng thêm 2 hoặc chuyển sang Tủ 3'
+    promptBox.focus()
+   }
+   entry.append(pick)
+  }
+  if(result.ticket){
+   const actions=document.createElement('div')
+   actions.className='approve'
+   const apply=document.createElement('button'),cancel=document.createElement('button')
+   apply.className='primary';apply.textContent='Áp dụng';cancel.textContent='Bỏ qua'
+   actions.append(apply,cancel);entry.append(actions);draftTicket=actions
+   cancel.onclick=()=>{actions.remove();say('Đã bỏ qua.')}
+   apply.onclick=async()=>{
+    if(chatBusy||saving)return
+    pending(true);saving=true;actions.remove()
+    const status=say('Đang lưu…')
+    try{
+     const data=await request('change',{ticket:result.ticket})
+     setData(data)
+     status.textContent='Đã lưu · '+result.text
+     render('home');cue('done')
+    }catch(e){
+     status.textContent=e.message
+     if(e.status===409){try{setData(await request('state'));render('home')}catch{}}
+    }finally{saving=false;pending(false);thread.scrollTop=thread.scrollHeight}
+   }
+  }
+ }catch(e){entry.textContent=e.message;promptBox.value=text}
+ finally{pending(false);thread.scrollTop=thread.scrollHeight}
+}
+room.addEventListener('cancel',e=>{if(saving)e.preventDefault()});room.querySelector('#dismiss').onclick=()=>{if(!saving)room.close()}
+room.querySelectorAll('#presets button').forEach(b=>b.onclick=()=>{contextItem(null);askLab(b.textContent)})
+command.onsubmit=e=>{e.preventDefault();e.stopPropagation();askLab(promptBox.value)}
+
+function stockTools(){
+ main.classList.add('inventory-view')
+ main.querySelector('.flex').remove()
+ main.querySelector('.search').insertAdjacentHTML('afterend','<div class="brief"><small id="total-summary"></small>'+button('filter-panel',(filter||tag?'Đang lọc':'Bộ lọc')+' ⌄')+'</div>')
+ main.classList.toggle('filtering',filtersOpen)
+
+ main.querySelector('.tools').insertAdjacentHTML('afterbegin','<label class="available"><input type="checkbox" '+(onlyAvailable?'checked':'')+'>Còn trong kho</label>')
+ main.querySelector('.available input').onchange=e=>{onlyAvailable=e.target.checked;list()}
+ main.querySelector('.brief').insertAdjacentHTML('afterend','<div class="applied"></div>')
+ main.querySelector('#list').insertAdjacentHTML('beforebegin','<small role="status" id="stock-feedback"></small>')
+ const host=main.querySelector('#list')
+ host.onchange=e=>{
+  const row=e.target.closest('[data-stock]')
+  if(!row)return
+  const el=row.querySelector('[data-total]')
+  stockChange(Number(row.dataset.stock),el.valueAsNumber,row.querySelector('[data-move]').value)
+ }
+ host.onkeydown=e=>{if(e.key==='Enter'&&e.target.matches('[data-total]'))e.target.blur()}
 }
 
-function error(message = '') {
-    $('error').textContent = message;
+function capture(){
+ if(!main.querySelector('video').videoWidth){
+  const file=main.querySelector('#file');
+  file.multiple=false;
+  file.setAttribute('capture','environment');
+  return file.click();
+ }
+ cue('snap');
+ queuedPhoto=false;
+ const video=main.querySelector('video');
+ photo='';
+ if(video.videoWidth){
+  const canvas=document.createElement('canvas');
+  const ratio=Math.min(1,1200/video.videoWidth);
+  canvas.width=video.videoWidth*ratio;canvas.height=video.videoHeight*ratio;
+  canvas.getContext('2d').drawImage(video,0,0,canvas.width,canvas.height);
+  photo=canvas.toDataURL('image/jpeg',.85);
+ }
+ return captured();
+}
+function scan(){
+ main.innerHTML='<div class="switch">'+button('photo','Chụp thiết bị','',mode==='photo'?'chosen':'')+button('qr','Quét QR','',mode==='qr'?'chosen':'')+'</div>'+
+ '<div class="view"><video muted playsinline></video><div class="scene">'+icon('scan')+'</div><div class="focus"></div><span id="hint" role="status">Đang mở camera…</span></div>'+
+ (mode==='photo'?(photoQueue.length?button('resume-photos','Tiếp tục với '+photoQueue.length+' ảnh đã chọn','','primary'):'')+'<div class="shutter">'+button('file','Chọn ảnh')+'<button class="snap" aria-label="Chụp thiết bị" data-do="capture"></button>'+(admin?button('manual','Nhập tay'):'<span></span>')+'</div><input type="file" accept="image/*" hidden id="file">':
+ '<div class="pair">'+button('qr-photo','Chụp tem QR','','primary')+button('qr-image','Chọn ảnh QR')+'</div><input type="file" accept="image/*" hidden id="qr-file"><form data-kind="qr"><label>Mã thiết bị<input name="code" required placeholder="LAB-001"></label><button class="primary">Mở hồ sơ</button></form>');
+ cameraTools();
+ const file=main.querySelector('#file');
+ const qrFile=main.querySelector('#qr-file');
+ if(qrFile)qrFile.onchange=()=>{
+  const picked=qrFile.files[0];
+  qrFile.value='';
+  if(picked)readQrPhoto(picked);
+ };
+ if(file)file.onchange=()=>{
+  const picked=[...file.files];
+  file.value='';
+  if(!picked.length)return;
+  if(file.multiple){
+   photoQueue.push(...picked);
+   openNextPhoto();
+  }else readPhoto(picked[0]);
+ };
+ camera();
+}
+function intakeForm(item,edit){
+ const value=(key)=>edit?esc(item[key]||''):'';
+ const location=edit?item.location:shelves.includes(intakeShelf)?intakeShelf:'';
+ const fields='<label>Hãng<input name="brand" value="'+value('brand')+'"></label>'+
+  '<label>Model<input name="model" value="'+value('model')+'"></label>'+
+  '<label>Phân loại<input name="tags" placeholder="#robot #cảm_biến" value="'+(edit?tagText(item):'')+'"></label>'+
+  '<label>Số sê-ri<input name="serial" value="'+value('serial')+'"></label>'+(admin?'<label>Tạo kệ mới<input name="newShelf" placeholder="Tên kệ"></label>':'');
+ const held=edit?item.qty-remaining(item):0;
+ const quantity='<label>'+(edit?'Tổng số lượng':'Số lượng')+'<input type="number" inputmode="numeric" name="qty" min="'+(edit?held:1)+'" max="999" value="'+(edit?item.qty:1)+'" required></label>';
+ const preview=!edit&&photo?'<img class="preview intake-preview" alt="Ảnh đã chọn" src="'+photo+'">':'';
+ const progress=!edit&&queuedPhoto?'<small>'+photoQueue.length+' ảnh còn lại, gồm ảnh này</small>':'';
+ return back(edit?(editFromList?'home':'item'):'scan')+'<h1>'+(edit?'Sửa thiết bị':'Thêm thiết bị')+'</h1>'+
+  '<form data-kind="'+(edit?'edit':'add')+'">'+progress+preview+
+  '<label>Tên thiết bị<input name="name" required value="'+value('name')+'"></label>'+
+  '<div class="pair intake-fields"><label>Kệ<select name="location">'+(!edit?option('','Chọn tủ',location):'')+shelfOptions(location)+'</select></label>'+quantity+'</div>'+
+  (edit?'<small id="stock-info">Đang mượn '+held+' · Còn trong kho '+remaining(item)+'</small>':'')+'<details'+(edit?' open':'')+'><summary>Hãng, model, thẻ và số sê-ri</summary><div class="stack">'+fields+'</div></details>'+
+  '<label>Tình trạng / báo cáo<input name="report" maxlength="500" placeholder="Ví dụ: thiếu cáp nguồn" value="'+value('report')+'"></label>'+
+  (admin?'':'<small>Chỉ quản lý có thể sửa sau khi lưu.</small>')+
+  '<div class="submit-row"><button type="submit" class="primary">'+(edit?'Lưu thiết bị':'Lưu và tiếp tục')+'</button>'+
+  (!edit&&queuedPhoto?button('skip-photo','Bỏ qua ảnh này'):'')+'</div></form>';
+}
+function inventory(){
+ main.innerHTML='<div class="flex"><h1>Thiết bị</h1>'+(admin?button('manual','＋ Thêm tay'):'<small>Chỉ xem</small>')+'</div><div class="search">'+icon('search')+'<input id="q" type="search" aria-label="Tìm kiếm" value="'+esc(query)+'" placeholder="Tên, mã, model hoặc #tag"></div>'+
+ '<div class="filters"><select aria-label="Kệ" id="shelf">'+option('','Tất cả kệ',filter)+shelfOptions(filter)+'</select><select aria-label="Thẻ" id="tag">'+option('','Tất cả #tag',tag)+uniqueTags().map(t=>option(t,'#'+t,tag)).join('')+'</select></div>'+
+ '<div class="tools"><small id="count"></small><select id="sort" aria-label="Sắp xếp">'+[['name','Theo tên'],['location','Theo kệ'],['qty','Còn nhiều nhất']].map(([v,l])=>option(v,l,order)).join('')+'</select></div><div id="list"></div>';
+ stockTools()
+ if(admin){
+  main.querySelector('.search').insertAdjacentHTML('beforeend',button('assistant','DeepSeek ↗','','ask-lab'))
+  main.querySelector('#q').placeholder='Tìm hoặc nhập lệnh…'
+  main.querySelector('#q').onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();main.querySelector('.ask-lab').click();}}
+ }
+ main.querySelector('#q').oninput=e=>{query=e.target.value;list()};
+ main.querySelector('#shelf').onchange=e=>{filter=e.target.value;list()};
+ main.querySelector('#tag').onchange=e=>{tag=e.target.value;list()};
+ main.querySelector('#sort').onchange=e=>{order=e.target.value;list()};
+ list();
+}
+function shelfSummary(name){
+ const devices=items.filter(item=>item.location===name);
+ const total=devices.reduce((count,item)=>count+item.qty,0);
+ const borrowed=devices.reduce((count,item)=>count+item.qty-remaining(item),0);
+ return devices.length+' loại · '+total+' món'+(borrowed?' · '+borrowed+' đang mượn':'');
+}
+function manageShelves(page){
+ if(page==='shelves'){
+  main.innerHTML=back('home')+'<h1>Quản lý kệ</h1><form data-kind="shelf"><label>Tên kệ mới<input name="shelf" maxlength="100" required placeholder="Tủ 3 / Tầng 2"></label><button class="primary">Thêm kệ</button></form>'+
+   '<h2>Danh sách kệ</h2>'+shelves.map((name,index)=>button('manage-shelf','<span class="copy"><strong>'+esc(name)+'</strong><small>'+shelfSummary(name)+'</small></span><span class="link">Chỉnh sửa ›</span>',index,'row')).join('');
+  return;
+ }
+ const name=esc(managedShelf);
+ const source='<input type="hidden" name="shelf" value="'+name+'">';
+ const header=back('shelves')+'<h1>'+name+'</h1><p class="shelf-description">'+shelfSummary(managedShelf)+'</p>';
+ if(page==='shelf-delete'){
+  const hasItems=items.some(item=>item.location===managedShelf);
+  const target=hasItems?'<label>Chuyển tất cả thiết bị sang<select name="target" required>'+option('','Chọn kệ nhận','')+
+   shelves.filter(shelf=>shelf!==managedShelf).map(shelf=>option(shelf,shelf)).join('')+'</select></label>':'';
+  main.innerHTML=header+'<h2>Xóa kệ</h2><form data-kind="shelf-delete">'+source+target+
+   '<button class="primary danger">'+(hasItems?'Chuyển thiết bị và xóa kệ':'Xác nhận xóa kệ')+'</button></form>';
+  return;
+ }
+ const positions=shelves.map((_,i)=>option(String(i+1),'Vị trí '+(i+1),String(shelves.indexOf(managedShelf)+1))).join('');
+ main.innerHTML=header+'<form data-kind="shelf-update">'+source+
+  '<label>Tên kệ<input name="name" maxlength="100" required value="'+name+'"></label>'+
+  '<label>Thứ tự hiển thị<select name="position">'+positions+'</select></label><button class="primary">Lưu thay đổi</button></form>'+
+  '<div class="shelf-actions">'+button('filter','Xem thiết bị trên kệ',shelves.indexOf(managedShelf))+
+  (shelves.length>1?button('shelf-delete','Xóa kệ','','danger'):'')+'</div>';
+}
+function list(){
+ const positions=new Map([...main.querySelectorAll('#list .row')].map(row=>[row.dataset.id,row.getBoundingClientRect().top]));
+ const normalize=s=>s.normalize('NFD').replace(/\p{M}/gu,'').toLowerCase().replaceAll('đ','d').replaceAll('_',' ');
+ const results=items.filter(i=>(!onlyAvailable||remaining(i)>0)&&(!filter||i.location===filter)&&(!tag||i.tags.includes(tag))&&normalize([i.name,code(i),i.location,i.brand,i.model,i.serial,...i.tags.map(t=>'#'+t)].join(' ')).includes(normalize(query.trim())));
+ results.sort((a,b)=>order==='qty'?remaining(b)-remaining(a):a[order].localeCompare(b[order],'vi',{numeric:true}));
+ main.querySelector('[data-do=filter-panel]').textContent='Bộ lọc '+(filtersOpen?'⌃':'⌄')
+ const active=[filter,tag?'#'+tag:'',onlyAvailable?'Còn trong kho':''].filter(Boolean)
+ main.querySelector('.applied').innerHTML=active.length?button('clear-active',esc(active.join(' · '))+' ×'):'';
+
+ main.querySelector('#total-summary').textContent=results.length+' loại · Còn '+results.reduce((n,i)=>n+remaining(i),0)+' / '+results.reduce((n,i)=>n+i.qty,0)+' món'
+ main.querySelector('#count').textContent=results.length+' loại thiết bị';
+ main.querySelector('#list').innerHTML=results.map(stockRow).join('')||'<p>Không tìm thấy thiết bị.</p>'+button('reset','Xóa bộ lọc');
+ if(document.activeElement?.id!=='q')animateList(positions);
+}
+function animateList(positions){
+ if(reduced.matches||!positions.size)return;
+ for(const row of main.querySelectorAll('#list .row')){
+  const y=positions.get(row.dataset.id);
+  if(y===undefined){
+   row.animate([{opacity:0},{opacity:1}],{duration:150});
+  }else{
+   const offset=y-row.getBoundingClientRect().top;
+   if(offset)row.animate([{transform:'translateY('+offset+'px)'},{transform:'none'}],{duration:260,easing:'cubic-bezier(.2,.8,.2,1)'});
+  }
+ }
+}
+function loanRow(l,id){
+ const item=items[l.item];
+ return button('record',image(item)+'<span class="copy"><strong>'+esc(l.who)+'</strong><small>'+esc(item.name)+' × '+(l.qty||l.total)+'</small><small>'+(l.qty?'Hạn trả '+pretty(l.due):'Đã trả đủ')+'</small></span><span class="status '+(overdue(l)?'away':'')+'">'+(overdue(l)?'Quá hạn':l.qty?'Chi tiết':'Xem')+' ›</span>',id,'row');
+}
+function showLoan(page){
+ const item=items[selected],loan=loans[record];
+ if(page==='borrow')sheetContent.innerHTML='<form data-kind="borrow"><strong>'+esc(item.name)+'</strong><label>Tên người mượn<input name="who" required pattern=".*\\S.*" autocomplete="off"></label>'+(remaining(item)>1?'<label>Số lượng<input name="qty" type="number" min="1" max="'+remaining(item)+'" value="1" required></label>':'')+
+ '<details><summary>Thêm hạn trả và thông tin bàn giao</summary><div class="stack"><label>Hạn trả<input type="date" name="due" min="'+date()+'"></label><label>Liên hệ<input name="contact" placeholder="Số điện thoại hoặc email"></label><label>Mã sinh viên<input name="student"></label><label>Mục đích mượn<input name="purpose"></label><label>Tình trạng khi giao<input name="condition" placeholder="VD Hoạt động tốt"></label><label>Phụ kiện kèm theo<input name="kit"></label><label>Người giao<input name="staff"></label><label>Ghi chú<input name="note"></label></div></details><button class="primary">Xác nhận cho mượn</button></form>';
+ if(page==='record'){
+  const fields=[['Thiết bị',item.name],['Người mượn',loan.who],['Ngày mượn',pretty(loan.start)],['Hạn trả',pretty(loan.due)],['Còn giữ',loan.qty+' / '+loan.total],['Liên hệ',loan.contact],['Mã sinh viên',loan.student],['Mục đích',loan.purpose],['Khi giao',loan.condition],['Phụ kiện',loan.kit],['Người giao',loan.staff],['Ghi chú',loan.note]];
+  sheetContent.innerHTML=fields.filter(f=>f[1]).map(([k,v])=>'<p class="flex"><small>'+k+'</small><b>'+esc(v)+'</b></p>').join('')+loan.returns.map(r=>'<p>Đã trả '+r.qty+' ngày '+pretty(r.day)+' '+esc(r.note)+'</p>').join('')+(loan.qty?'<form data-kind="return"><strong>Cất về '+esc(item.location)+'</strong><label>Số lượng trả<input name="qty" type="number" min="1" max="'+loan.qty+'" value="'+loan.qty+'" required></label><label>Tình trạng khi nhận (tùy chọn)<input name="note"></label><button class="primary">Xác nhận trả</button></form>':'');
+ }
+
+ finishSheet(page,item);
+}
+let profile=null
+async function membersPage(){
+ main.innerHTML='<h1>Thành viên</h1><p>Đang tải…</p>'
+ try{
+ const data=await request('members')
+ if(screen!=='members')return
+ main.innerHTML=back('home')+'<div class="flex"><h1>Thành viên</h1>'+button('create-user','＋ Thêm')+'</div><input type="search" placeholder="Tìm tên hoặc MSSV" aria-label="Tìm thành viên"><section></section><details><summary>50 thao tác tài khoản gần nhất</summary>'+data.events.map(e=>'<p>'+esc(e.label)+'<br><small>'+new Date(e.at).toLocaleString('vi-VN')+'</small></p>').join('')+'</details>'
+ const q=main.querySelector('input'),host=main.querySelector('section')
+ q.oninput=()=>{
+ host.innerHTML=data.rows.map((u,i)=>{
+ if(!(u.name+' '+u.student).toLowerCase().includes(q.value.toLowerCase().trim()))return ''
+ const total=items.filter(x=>x.memberId===u.id).reduce((n,x)=>n+x.qty,0)
+ return '<article class="log"><strong>'+esc(u.name)+'</strong><small>'+esc(u.student)+' · '+total+' thiết bị · '+(u.blocked?'Đã khóa':u.ai?'AI đang bật':'AI đã tắt')+'</small><div class="user-tools">'+button('edit-user','Sửa / PIN',i)+button('ai',u.ai?'Tắt AI':'Bật AI',i)+button('block',u.blocked?'Mở khóa':'Chặn',i)+button('revoke','Đăng xuất tất cả',i)+button('delete','Xóa',i)+'</div></article>'
+ }).join('')||'<p>Không có thành viên phù hợp.</p>'
+ }
+ q.oninput()
+ async function apply(body){
+  if(saving)return
+  saving=true
+  try{await request('members',body);await membersPage()}catch(e){showError(e.message)}finally{saving=false}
+ }
+ main.onclick=e=>{
+ const b=e.target.closest('[data-do]')
+ if(!b||screen!=='members'||saving)return
+ const action=b.dataset.do,u=data.rows[Number(b.dataset.id)]
+ if(!['edit-user','create-user','block','ai','delete','revoke'].includes(action))return
+ e.stopPropagation()
+ if(action==='edit-user'||action==='create-user'){
+ const edit=action==='edit-user'
+ main.onclick=null
+ main.innerHTML=back('members')+'<h1>'+(edit?'Sửa thành viên':'Thêm thành viên')+'</h1><form><label>Họ tên<input name="name" value="'+(edit?esc(u.name):'')+'" required maxlength="80"></label><label>MSSV<input name="student" required value="'+(edit?esc(u.student):'')+'" maxlength="24"></label><label>'+(edit?'PIN mới · bỏ trống để giữ nguyên':'PIN · 4 chữ số')+'<input type="password" autocomplete="new-password" inputmode="numeric" name="pin" pattern="[0-9]{4}" maxlength="4" '+(edit?'':'required')+'></label>'+(edit?'<small>Lưu thay đổi sẽ đăng xuất mọi thiết bị của thành viên.</small>':'')+'<button class="primary">Lưu thành viên</button></form>'
+ main.querySelector('form').onsubmit=event=>{
+ event.preventDefault();event.stopPropagation()
+ apply({...Object.fromEntries(new FormData(event.target)),action:edit?'edit':'create',id:edit?u.id:undefined})
+ }
+ return
+ }
+ const msg=b.textContent+' · '+u.name+' ('+u.student+')?'+(action==='delete'?' Tài khoản sẽ bị xóa. Hồ sơ thiết bị vẫn được giữ.':'')
+ if(confirm(msg))apply({action,id:u?.id})
+ }
+ }catch(e){showError(e.message)}
 }
 
-function setBusy(value) {
-    busy = value;
-
-    for (const id of [
-        'camera', 'capture', 'closeCamera',
-        'choose', 'cancel', 'refresh'
-    ]) {
-        $(id).disabled = value;
-    }
+let trace=null,lateOnly=false;
+function describe(v){
+ if(Array.isArray(v))return v.join(' → ');
+ const labels={name:'Thiết bị',location:'Kệ',qty:'Số lượng còn lại',total:'Tổng mượn',tags:'Thẻ',serial:'Sê-ri',brand:'Hãng',model:'Model',report:'Báo cáo',author:'Người nhập',who:'Người mượn',contact:'Liên hệ',student:'Mã sinh viên',purpose:'Mục đích',condition:'Tình trạng',staff:'Người giao',note:'Ghi chú',kit:'Phụ kiện',start:'Ngày mượn',due:'Hạn trả'};
+ return Object.entries(labels).filter(([k])=>v[k]===0||v[k]?.length||typeof v[k]==='number').map(([k,l])=>(k==='qty'&&!v.who?'Số lượng':l)+' · '+(Array.isArray(v[k])?v[k].join(', '):v[k])).concat((v.returns||[]).map(r=>'Trả '+r.qty+' · '+pretty(r.day)+' '+r.note)).join('\n')
 }
-
-// KẾT NỐI MÁY CHỦ
-
-async function connect() {
-    $('connect').disabled = true;
-    key = $('key').value.trim();
-
-    try {
-        if (!key) throw new Error('Nhập API key trước');
-
-        await load();
-
-        $('key').value = '';
-        $('login').hidden = true;
-        $('app').hidden = false;
-
-    } catch (e) {
-        key = '';
-        $('loginError').textContent = e.message;
-
-    } finally {
-        $('connect').disabled = false;
-    }
+async function audit(){
+ main.innerHTML=back(trace===null?'home':'item')+'<h1>Nhật ký '+(trace===null?'thao tác':code(items[trace]))+'</h1><input type="search" placeholder="Tìm tên, người thực hiện, kệ…" aria-label="Tìm nhật ký"><section></section><button class="link">Xem thêm</button>';
+ const host=main.querySelector('section'),more=main.lastElementChild,q=main.querySelector('input');
+ const names={import:'Chuyển dữ liệu',add:'Thêm thiết bị',edit:'Sửa thiết bị',borrow:'Cho mượn',return:'Nhận trả',shelf:'Tạo kệ','shelf-update':'Sửa kệ','shelf-delete':'Xóa kệ'};
+ let rows=[];
+ q.oninput=()=>{
+ host.innerHTML=rows.filter(r=>(trace===null||r.event.item===trace||r.event.affected?.includes(trace))&&[names[r.event.kind],JSON.stringify(r)].join(' ').toLowerCase().includes(q.value.toLowerCase())).map(r=>{
+ const e=r.event;
+ return '<article class="log"><small>'+new Date(r.happened).toLocaleString('vi-VN')+' · '+esc(e.actor)+'</small><strong>'+esc(names[e.kind])+' · '+esc(e.title)+'</strong>'+esc([e.who,e.kind==='edit'&&e.before?.qty!==e.after?.qty?'Tổng '+e.before.qty+' → '+e.after.qty:e.kind!=='edit'&&e.qty?'× '+e.qty:'',e.after?.location,e.target].filter(Boolean).join(' · '))+(e.item!=null?button('item','Mở '+code(items[e.item]),e.item):'')+'<details><summary>Chi tiết thay đổi</summary><p>'+esc([e.before?'Trước · '+describe(e.before):'',e.after?'Sau · '+describe(e.after):e.title].join('\n'))+'</p></details></article>'
+ }).join('')||'<p>Chưa có thao tác phù hợp.</p>'
+ };
+ more.onclick=async()=>{
+ more.disabled=true;
+ try{const result=await request('history'+(rows.length?'?before='+rows.at(-1).revision:''));if(!host.isConnected)return;rows.push(...result);more.hidden=result.length<100;q.oninput()}catch(err){showError(err.message)}finally{more.disabled=false}
+ };
+ await more.onclick()
 }
-
-// CAMERA
-
-function stopCamera() {
-    if (stream) stream.getTracks().forEach(track => track.stop());
-
-    stream = null;
-    $('video').srcObject = null;
-    $('video').hidden = true;
-    $('camera').hidden = false;
-    $('capture').hidden = true;
-    $('closeCamera').hidden = true;
+function render(page,message=''){
+ main.classList.remove('inventory-view');
+ const from=screen;
+ main.getAnimations().forEach(animation=>animation.cancel());
+ const previousTab=main.querySelector('.switch .chosen')?.textContent;
+ const thumbnail=main.querySelector('[data-do="item"][data-id="'+selected+'"] .art')?.getBoundingClientRect();
+ stopCamera();screen=page;
+ const item=items[selected],loan=loans[record];
+ const pending=loans.filter(l=>l.qty);
+ nav.innerHTML=button('home',icon('stock')+'Kho','',page==='home'?'active':'')+button('scan',icon('scan')+'Quét / Chụp','','scan')+button('loans',icon('loans')+'Mượn trả ('+pending.length+')','',page==='loans'?'active':'');
+ const activeTab=['scan','add'].includes(page)?'scan':page==='loans'?'loans':'home'
+ for(const tab of nav.children)if(tab.dataset.do===activeTab)tab.setAttribute('aria-current','page')
+ if(!admin){nav.querySelector('[data-do=loans]').remove();nav.style.gridTemplateColumns='1fr 2fr'}
+ main.onclick=null;if(page==='members'&&admin)membersPage();if(page==='audit')audit();
+ if(page==='scan'){scan();if(profile)main.insertAdjacentHTML('afterbegin','<p class="identity">'+esc(profile.name)+(profile.ai?'':' · AI đã tắt, nhập tay sau khi chụp')+'</p>')}
+ if(page==='home')inventory();
+ if(['shelves','shelf-edit','shelf-delete'].includes(page))manageShelves(page);
+ if(page==='item')main.innerHTML=back('home')+image(item,true)+'<h1>'+esc(item.name)+'</h1><div class="stack"><span>'+code(item)+' · '+esc(item.location)+'</span><span class="tag">'+tagText(item)+'</span><strong>Có thể mượn '+remaining(item)+' / '+item.qty+'</strong>'+(remaining(item)?button('borrow','Cho mượn','','primary'):'')+button('edit','Sửa thông tin và số lượng')+loans.map((l,id)=>l.item===selected&&l.qty?loanRow(l,id):'').join('')+'</div>';
+ if(page==='item'){
+  if(!admin)main.querySelectorAll('[data-do=borrow],[data-do=edit]').forEach(b=>b.remove());
+  else main.querySelector('.stack').insertAdjacentHTML('beforeend','<h2>Hồ sơ tiếp nhận</h2><span>'+esc(item.author||'Chưa ghi người nhập')+' · '+esc(item.created_at?new Date(item.created_at).toLocaleString('vi-VN'):'Chưa rõ ngày')+'</span><span>Sê-ri · '+esc(item.serial||'Chưa ghi')+'</span><span>Báo cáo · '+esc(item.report||'Không có')+'</span>'+button('trace','Nhật ký '+code(item))+loans.map((l,id)=>l.item===selected&&!l.qty?loanRow(l,id):'').join(''));
+ }
+ if(page==='add'||page==='edit'){
+  main.innerHTML=intakeForm(item,page==='edit');
+  if(page==='edit'){
+   const qty=main.querySelector('[name=qty]'),held=item.qty-remaining(item);
+   qty.oninput=()=>{main.querySelector('#stock-info').textContent=qty.value===''||!qty.validity.valid?'Nhập tổng từ '+held+' đến 999.':'Đang mượn '+held+' · Còn trong kho '+(Number(qty.value)-held)}
+  }
+ }
+ if(page==='item'&&(item.brand||item.model)){
+  const detail=document.createElement('span');
+  detail.textContent=[item.brand,item.model].filter(Boolean).join(' · ');
+  main.querySelector('.stack').prepend(detail);
+ }
+ if(page==='add'&&photo&&profile?.ai===false)main.querySelector('img').insertAdjacentHTML('afterend','<small>AI đã tắt. Hãy nhập tên và chọn kệ.</small>');
+ if(page==='add'&&photo&&!reviewOnce&&profile?.ai!==false){
+  const form=main.querySelector('form');
+  form.elements.location.onchange=e=>e.target.dataset.touched='1';recognitionTask=recognitionTask.then(()=>form.isConnected?suggest(form):undefined);
+ }
+ if(page==='loans'){
+  const rows=loans.map((l,id)=>({l,id})).filter(({l})=>historyMode?!l.qty:lateOnly?overdue(l):l.qty).sort((a,b)=>Number(overdue(b.l))-Number(overdue(a.l)));
+  main.innerHTML='<div class="flex"><h1>'+(lateOnly?'Quá hạn':'Mượn trả')+'</h1>'+button('choose','＋ Cho mượn')+'</div><div class="switch">'+button('open','Đang mượn '+pending.length,'',historyMode?'':'chosen')+button('history','Đã trả','',historyMode?'chosen':'')+'</div>'+ (rows.map(({l,id})=>loanRow(l,id)).join('')||'<p>Chưa có phiếu trong mục này.</p>');
+ }
+ if(message)cue('done');
+ if(message)main.insertAdjacentHTML('afterbegin','<p class="notice" role="status">'+esc(message)+'</p>');
+ window.scrollTo(0,0);
+ transitionPage(from,page,previousTab,thumbnail);
 }
-
-async function openCamera() {
-    error();
-
-    try {
-        if (!navigator.mediaDevices?.getUserMedia)
-            throw new Error('Camera cần localhost hoặc HTTPS.');
-
-        stream = await navigator.mediaDevices.getUserMedia({
-            video: {
-                facingMode: { ideal: 'environment' },
-                width: { ideal: 1600 }
-            },
-            audio: false
-        });
-
-        $('video').srcObject = stream;
-        $('video').hidden = false;
-        $('camera').hidden = true;
-        $('capture').hidden = false;
-        $('closeCamera').hidden = false;
-
-    } catch (e) {
-        stopCamera();
-        error('Không mở được camera: ' + e.message);
-    }
+document.addEventListener('click',e=>{
+ const b=e.target.closest('[data-do]');if(!b)return;
+ if(saving||readingPhoto)return;
+ const action=b.dataset.do,id=Number(b.dataset.id);
+ if(action==='expand'){
+  expanded=expanded===id?-1:id;list()
+  if(expanded===id){
+   const box=main.querySelector('[data-stock="'+id+'"]').getBoundingClientRect()
+   if(box.bottom>nav.getBoundingClientRect().top)window.scrollBy({top:box.bottom-nav.getBoundingClientRect().top+8,behavior:reduced?'instant':'smooth'})
+  }
+  return
+ }
+ if(action==='clear-active'){filter=tag='';onlyAvailable=false;return inventory()}
+ if(action==='reset')onlyAvailable=false
+ if(action==='filter-panel'){filtersOpen=!filtersOpen;main.classList.toggle('filtering',filtersOpen);b.textContent='Bộ lọc '+(filtersOpen?'⌃':'⌄');return}
+ if(action==='ask-item'){contextItem(id,true);openAssistant();return}
+ if(action==='management'){sheetContent.innerHTML='<div class="menu-items">'+button('manual','Thêm thủ công')+button('shelves','Quản lý kệ')+button('members','Thành viên')+button('late','Quá hạn · '+loans.filter(overdue).length)+button('audit','Nhật ký thao tác')+'</div>';openSheet('Quản lý');return}
+ if(b.closest('.menu-items'))sheet.close()
+ if(action==='assistant'){openAssistant();if(query){const text=query;query='';main.querySelector('#q').value='';list();askLab(text)}return}
+ if(action==='plus'||action==='minus')return stockChange(id,items[id].qty+(action==='plus'?1:-1),items[id].location)
+ if(action==='giveback'){
+  selected=id
+  const open=loans.map((l,id)=>({l,id})).filter(x=>x.l.item===selected&&x.l.qty)
+  if(open.length===1){record=open[0].id;return showLoan('record')}
+  sheetContent.innerHTML=open.map(x=>loanRow(x.l,x.id)).join('')
+  return openSheet('Chọn phiếu trả')
+ }
+ if(action==='lend'){selected=id;return showLoan('borrow')}
+ if(action==='modify'){editFromList=true;selected=id;return render('edit')}
+ if(action==='edit')editFromList=false
+ if(action==='trace'||action==='audit'){trace=action==='trace'?selected:null;return render('audit')}
+ if(action==='late'||action==='loans'){lateOnly=action==='late';historyMode=false;return render('loans')}
+ if(action==='open'||action==='history')lateOnly=false;
+ if(action==='close')return closeSheet();
+ if(action==='choose')return chooseDevice();
+ if(action==='pick'){selected=id;return showLoan('borrow')}
+ if(action==='borrow')return showLoan('borrow');
+ if(action==='manage-shelf'){
+  managedShelf=shelves[id];
+  return render('shelf-edit');
+ }
+ if(action==='file'){
+  const file=main.querySelector('#file');
+  file.multiple=true;
+  file.removeAttribute('capture');
+  return file.click();
+ }
+ if(action==='resume-photos')return openNextPhoto();
+ if(action==='qr-photo'||action==='qr-image'){
+  const file=main.querySelector('#qr-file');
+  if(action==='qr-photo')file.setAttribute('capture','environment');
+  else file.removeAttribute('capture');
+  return file.click();
+ }
+ if(action==='skip-photo'){
+  photoQueue.shift();
+  return continueIntake();
+ }
+ if(action==='capture')return capture();
+ if(action==='manual'){mode='manual';photo='';queuedPhoto=false;return render('add')}
+ if(action==='photo'||action==='qr'||action==='scan'){mode=action==='qr'?'qr':'photo';return render('scan')}
+ if(action==='item')selected=id;
+ if(action==='record'){record=id;selected=loans[id].item;return showLoan('record')}
+ if(action==='history'||action==='open'){historyMode=action==='history';return render('loans')}
+ if(action==='reset'||action==='filter'){filter=action==='filter'?shelves[id]:'';query=tag='';return render('home')}
+ render(action);
+});
+let items=[],shelves=[],loans=[],revision=-1;
+let saving=false;
+function setData(data){
+ profile=data.profile;
+ items=data.items;
+ shelves=data.shelves;
+ loans=data.loans;
+ revision=data.revision;
 }
-
-function capture() {
-    const v = $('video');
-
-    if (!v.videoWidth || busy) return;
-
-    const canvas = document.createElement('canvas');
-
-    const ratio = Math.min(
-        1, 1600 / Math.max(v.videoWidth, v.videoHeight)
-    );
-
-    canvas.width = Math.round(v.videoWidth * ratio);
-    canvas.height = Math.round(v.videoHeight * ratio);
-
-    canvas.getContext('2d').drawImage(
-        v, 0, 0, canvas.width, canvas.height
-    );
-
-    classify(canvas.toDataURL('image/jpeg', .84));
+async function request(path,body){
+ const headers={};
+ if(body)headers['Content-Type']='application/json';
+ const response=await fetch('/api/'+path,{
+  method:body?'POST':'GET',headers,body:body?JSON.stringify(body):undefined,cache:'no-store'
+ });
+ const data=await response.json();
+ if(response.status===401)location.replace(admin?'/admin':'/');
+ if(!response.ok)throw Object.assign(new Error(response.status===401?'Tải lại trang để kết nối với kho.':data.error),{status:response.status});
+ return data;
 }
-
-// AI NHẬN DIỆN
-
-async function classify(image) {
-    if (busy) return;
-
-    setBusy(true);
-    error();
-    status('AI đang nhận diện…');
-
-    try {
-        const response = await api('/api/classify', {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json'
-            },
-            body: JSON.stringify({
-                images: [image],
-                draft_id: draft
-            })
-        });
-
-        const result = await response.json();
-
-        if (result.need_more) {
-            draft = result.draft_id;
-            $('cancel').hidden = false;
-
-            status(
-                'Chụp thêm: ' +
-                (result.next_photo || 'Chụp rõ thiết bị')
-            );
-
-        } else {
-            draft = null;
-            $('cancel').hidden = true;
-
-            stopCamera();
-
-            status(
-                'Đã lưu: ' + result.name + ' · ' +
-                (result.elapsed_ms / 1000).toFixed(1) + ' giây'
-            );
-
-            try {
-                await load();
-            } catch (e) {
-                error('Đã lưu nhưng chưa tải lại được danh sách.');
-            }
-        }
-
-    } catch (e) {
-        error(e.message);
-        status('Chưa hoàn tất. Có thể thử lại.');
-
-    } finally {
-        setBusy(false);
-    }
+function showError(message){
+ const host=sheet.open?sheetContent:main;
+ host.querySelector('[role=alert]')?.remove();
+ const warning=document.createElement('p');
+ warning.setAttribute('role','alert');
+ warning.className='notice';
+ warning.textContent=message;
+ host.prepend(warning);
+ warning.scrollIntoView({block:'nearest'});
 }
-
-// ĐỌC DANH SÁCH THIẾT BỊ
-
-async function load() {
-    const response = await api('/api/devices');
-    devices = (await response.json()).reverse();
-
-    const selected = $('filter').value;
-
-    $('filter').replaceChildren(
-        new Option('Tất cả tag', '')
-    );
-
-    const tags = [
-        ...new Set(devices.flatMap(d => d.tags || []))
-    ].sort((a, b) => a.localeCompare(b, 'vi'));
-
-    tags.forEach(tag =>
-        $('filter').add(new Option(tag, tag))
-    );
-
-    if (tags.includes(selected)) {
-        $('filter').value = selected;
-    }
-
-    $('count').textContent = devices.length + ' thiết bị';
-
-    render();
+async function start(){
+ try{
+  setData(await request('state'));
+  render(admin?'home':'scan');
+ }catch(error){
+  nav.style.display='none';
+  main.innerHTML='<h1>Kết nối kho AI LAB</h1><button id="reload" class="primary">Tải lại trang</button>';
+  main.querySelector('#reload').onclick=()=>location.reload();
+  showError(error.message);
+ }
 }
-
-// HIỂN THỊ DỮ LIỆU
-
-function render() {
-    const current = ++generation;
-    const q = $('search').value.trim().toLowerCase();
-    const tag = $('filter').value;
-    const list = $('list');
-
-    for (const url of photoUrls.values()) {
-        URL.revokeObjectURL(url);
-    }
-
-    photoUrls.clear();
-    list.replaceChildren();
-
-    const filtered = devices.filter(d =>
-        (!tag || (d.tags || []).includes(tag)) &&
-        [d.name, d.model, d.brand, ...(d.tags || [])]
-            .join(' ').toLowerCase().includes(q)
-    );
-
-    if (!filtered.length) {
-        list.textContent = 'Không có thiết bị phù hợp.';
-        return;
-    }
-
-    for (const d of filtered) {
-        const card = document.createElement('article');
-        card.className = 'device';
-
-        const img = document.createElement('img');
-        img.alt = d.name;
-
-        const info = document.createElement('div');
-
-        const name = document.createElement('strong');
-        name.textContent = d.name;
-
-        const detail = document.createElement('div');
-        detail.className = 'caption';
-        detail.textContent =
-            [d.brand, d.model].filter(Boolean).join(' · ') ||
-            'Chưa rõ model';
-
-        info.append(name, detail);
-
-        for (const t of d.tags || []) {
-            const label = document.createElement('span');
-            label.className = 'tag';
-            label.textContent = t;
-            info.append(label);
-        }
-
-        card.append(img, info);
-        list.append(card);
-
-        api('/api/devices/' + encodeURIComponent(d.id) + '/image')
-            .then(r => r.blob())
-            .then(blob => {
-                if (generation !== current) return;
-
-                const url = URL.createObjectURL(blob);
-                photoUrls.set(d.id, url);
-                img.src = url;
-            })
-            .catch(() => {});
-    }
+async function sync(){
+ if(room.open||document.activeElement?.matches('[data-total],[data-move]')||saving||revision<0||document.hidden||sheet.open||!['home','loans','item','scan'].includes(screen))return;
+ try{
+  const data=await request('state');
+  if(!admin&&data.profile){profile=data.profile;const p=main.querySelector('.identity');if(p)p.textContent=profile.name+(profile.ai?'':' · AI đã tắt, nhập tay sau khi chụp')}
+  if(room.open||document.activeElement?.matches('[data-total],[data-move]')||data.revision<=revision||saving||sheet.open||!['home','loans','item','scan'].includes(screen))return;
+  setData(data);
+  if(screen==='home'&&document.activeElement?.id==='q')list();
+  else if(screen==='home')inventory();
+  else if(screen!=='scan')render(screen);
+ }catch(error){showError(error.message)}
 }
-
-// XỬ LÝ CÁC NÚT BẤM
-
-$('connect').onclick = connect;
-
-$('key').onkeydown = e => {
-    if (e.key === 'Enter') connect();
+async function openNextPhoto(message=''){
+ if(!photoQueue.length)return;
+ await readPhoto(photoQueue[0],true,message);
+}
+async function continueIntake(message=''){
+ photo='';
+ if(queuedPhoto&&photoQueue.length){
+  if(fast&&profile?.ai!==false){mode='photo';render('scan',message);saving=false}
+  await openNextPhoto(message);
+ }else{
+  queuedPhoto=false;
+  mode='photo';
+  render('scan',message);
+ }
+}
+async function readPhoto(file,fromQueue=false,message=''){
+ if(readingPhoto)return;
+ readingPhoto=true;
+ const current=session;
+ try{
+  const bitmap=await createImageBitmap(file);
+  const scale=Math.min(1,1200/Math.max(bitmap.width,bitmap.height));
+  const canvas=document.createElement('canvas');
+  canvas.width=Math.max(1,Math.round(bitmap.width*scale));
+  canvas.height=Math.max(1,Math.round(bitmap.height*scale));
+  canvas.getContext('2d').drawImage(bitmap,0,0,canvas.width,canvas.height);
+  bitmap.close();
+  if(current!==session)return;
+  photo=canvas.toDataURL('image/jpeg',.85);
+  queuedPhoto=fromQueue;
+  readingPhoto=false;
+  await captured(message);
+ }catch{
+  if(current!==session)return;
+  if(fromQueue){
+   photoQueue.shift();
+   queuedPhoto=false;
+   mode='photo';
+   render('scan',message);
+  }
+  showError('Đã bỏ qua ảnh không đọc được. Hãy chọn ảnh JPEG, PNG hoặc WebP.');
+ }finally{
+  readingPhoto=false;
+ }
+}
+async function suggest(form){
+ const status=document.createElement('small');
+ status.className='intake-status';
+ status.setAttribute('role','status');
+ status.textContent='Đang nhận diện ảnh…';
+ form.querySelector('img').after(status);
+ const original=Object.fromEntries(new FormData(form));
+ const image=photo;
+ try{
+  const data=await request('classify',{images:[image],preview:true});
+  if(!form.isConnected)return;
+  if(!intakeShelf&&!data.need_more&&!form.elements.location.dataset.touched)form.elements.location.value=sameShelf(data)
+  const fields={name:data.name,brand:data.brand,model:data.model,
+   tags:data.tags.map(t=>'#'+t.trim().replace(/\s+/g,'_')).join(' ')};
+  for(const [key,value] of Object.entries(fields)){
+   const input=form.elements.namedItem(key);
+   if(value&&input.value===original[key])input.value=value;
+  }
+  status.textContent=data.need_more?data.next_photo||'Hãy chụp rõ hơn hoặc nhập tay.':'Kiểm tra thông tin trước khi lưu.';
+  if(data.usage){
+   const usage=document.createElement('small');
+   usage.textContent=data.usage.input_tokens+' token vào, '+data.usage.output_tokens+' token ra';
+   form.querySelector('details .stack').append(usage);
+  }
+ }catch(error){status.textContent=error.message+' Bạn có thể nhập tay.'}
+}
+document.onsubmit=async e=>{
+ e.preventDefault();
+ if(saving||readingPhoto)return;
+ const form=e.target;
+ const data=Object.fromEntries(new FormData(form));
+ const kind=form.dataset.kind;
+ if(kind==='qr')return lookup(data.code);
+ if(kind==='add'&&!data.location&&!data.newShelf?.trim()){form.elements.location.focus();return showError('Chọn tủ để lưu thiết bị.')}
+ const change={...data,kind,revision,item:selected,record};
+ if(kind==='add')change.photo=photo;
+ saving=true;
+ const submit=form.querySelector('button.primary');
+ const submitLabel=submit.textContent;
+ submit.disabled=true;
+ submit.textContent='Đang lưu…';
+ try{
+  const result=await request('change',change);
+  setData(result);
+  if(kind==='shelf')render('shelves','Đã tạo '+data.shelf);
+  if(kind==='shelf-update'||kind==='shelf-delete'){
+   const destination=kind==='shelf-update'?data.name.trim().normalize('NFC'):data.target||'';
+   if(filter===data.shelf)filter=destination;
+   if(intakeShelf===data.shelf)intakeShelf=destination;
+   render('shelves',kind==='shelf-update'?'Đã cập nhật kệ.':destination?'Đã chuyển thiết bị và xóa kệ.':'Đã xóa kệ.');
+  }
+  if(kind==='add'){
+   const saved=items.at(-1);
+   if(intakeShelf)intakeShelf=saved.location;
+   if(queuedPhoto)photoQueue.shift();
+   await continueIntake('Đã lưu '+saved.qty+' × '+saved.name+' vào '+saved.location+'.');
+  }
+  if(kind==='edit'){
+   if(!editFromList)query=tag=filter='';
+   render(editFromList?'home':'item','Đã lưu thiết bị.');
+  }
+  if(kind==='borrow')finishLoan('Đã tạo phiếu cho '+data.who+'.');
+  if(kind==='return')finishLoan('Đã nhận '+data.qty+' món. Cất về '+items[selected].location+'.');
+ }catch(error){
+  if(kind==='add'&&error.status===409){
+   try{
+    setData(await request('state'));
+    const location=form.elements.location;
+    location.innerHTML=option('','Chọn tủ',location.value)+shelfOptions(location.value);
+    error.message='Kho vừa cập nhật. Kiểm tra lại kệ và bấm Lưu và tiếp tục.';
+   }catch{}
+  }
+  showError(error.message);
+ }
+ finally{saving=false;submit.disabled=false;submit.textContent=submitLabel}
 };
 
-$('camera').onclick = openCamera;
-$('capture').onclick = capture;
-$('closeCamera').onclick = stopCamera;
-
-$('choose').onclick = () => $('file').click();
-
-$('file').onchange = () => {
-    const file = $('file').files[0];
-
-    $('file').value = '';
-
-    if (!file || busy) return;
-
-    if (file.size > 7 * 1024 * 1024)
-        return error('Ảnh tối đa 7 MB.');
-
-    const reader = new FileReader();
-
-    reader.onload = () => classify(reader.result);
-    reader.onerror = () => error('Không đọc được ảnh.');
-
-    reader.readAsDataURL(file);
+const sheet=document.querySelector('dialog');
+const sheetContent=document.querySelector('#sheetContent');
+const sound=document.querySelector('#sound');
+const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+let audio,enabled=true;
+try{enabled=localStorage.getItem('labSound')!=='off'}catch{}
+function updateSound(){
+ sound.textContent=enabled?'Âm báo bật':'Âm báo tắt';
+ sound.setAttribute('aria-pressed',String(enabled));
+}
+updateSound();
+function unlock(){
+ if(!enabled||!window.AudioContext)return;
+ try{
+  audio??=new AudioContext();
+  if(audio.state==='suspended')audio.resume().catch(()=>{});
+ }catch{}
+}
+document.addEventListener('pointerdown',unlock);
+document.addEventListener('keydown',unlock);
+function cue(type){
+ if(!enabled||!audio)return;
+ const tones={snap:[290,180],scan:[840],done:[620,930]}[type];
+ tones.forEach((hz,index)=>{
+  const oscillator=audio.createOscillator(),gain=audio.createGain();
+  const short=type==='snap',start=audio.currentTime+index*(short?.035:.078);
+  const length=short?.032:.115;
+  oscillator.type=short?'triangle':'sine';
+  oscillator.frequency.value=hz;
+  gain.gain.setValueAtTime(0,start);
+  gain.gain.linearRampToValueAtTime(.052,start+.005);
+  gain.gain.exponentialRampToValueAtTime(.0001,start+length);
+  oscillator.connect(gain).connect(audio.destination);
+  oscillator.start(start);oscillator.stop(start+length);
+ });
+}
+sound.onclick=()=>{
+ enabled=!enabled;
+ try{localStorage.setItem('labSound',enabled?'on':'off')}catch{}
+ updateSound();unlock();cue('scan');
 };
-
-$('cancel').onclick = () => {
-    draft = null;
-    $('cancel').hidden = true;
-
-    status('Sẵn sàng chụp thiết bị mới');
-    error();
-};
-
-$('refresh').onclick = () =>
-    load().catch(e => error(e.message));
-
-$('search').oninput = render;
-$('filter').onchange = render;
-
-window.addEventListener('pagehide', stopCamera);
-</script>
-</body>
-</html>
+function transitionPage(from,to,previousTab,thumbnail){
+ if(reduced.matches)return;
+ const tab=main.querySelector('.switch .chosen');
+ if(from===to){
+  if(tab&&previousTab&&tab.textContent!==previousTab){
+   const line=document.createElement('span');
+   const box=tab.getBoundingClientRect();
+   const other=main.querySelector('.switch button:not(.chosen)').getBoundingClientRect();
+   Object.assign(line.style,{position:'absolute',bottom:'-2px',left:'0',width:'100%',height:'2px',background:'currentColor'});
+   tab.style.position='relative';
+   tab.style.borderColor='transparent';
+   tab.append(line);
+   const slide=line.animate([{transform:'translateX('+(other.left-box.left)+'px)'},{transform:'none'}],{duration:210,easing:'ease-out'});
+   slide.onfinish=()=>{line.remove();tab.style.borderColor=''};
+  }
+  return;
+ }
+ if(from==='scan'&&to==='add'&&mode==='photo'){
+  main.animate([{opacity:.1,filter:'brightness(2)'},{opacity:1,filter:'brightness(1)'}],{duration:185,easing:'ease-out'});
+  return;
+ }
+ if(to==='item'&&thumbnail){
+  const art=main.querySelector('.art');
+  const box=art.getBoundingClientRect();
+  const x=thumbnail.left+thumbnail.width/2-box.left-box.width/2;
+  const y=thumbnail.top+thumbnail.height/2-box.top-box.height/2;
+  art.animate([{transform:'translate('+x+'px,'+y+'px) scale(.34)'},{transform:'none'}],{duration:290,easing:'cubic-bezier(.2,.8,.2,1)'});
+  main.querySelector('.stack').animate([{opacity:0},{opacity:1}],{duration:190,delay:75,fill:'backwards'});
+  return;
+ }
+ main.animate([{opacity:.64},{opacity:1}],{duration:145,easing:'ease-out'});
+}
+function openSheet(title){
+ document.querySelector('#sheetTitle').textContent=title;
+ if(!sheet.open)sheet.showModal();
+ else if(!reduced.matches)sheetContent.animate([{transform:'translateX(32px)',opacity:.35},{transform:'none',opacity:1}],{duration:210,easing:'ease-out'});
+ sheet.scrollTop=0;
+}
+function closeSheet(){
+ if(!sheet.open)return;
+ if(reduced.matches)return sheet.close();
+ const exit=sheet.animate([{transform:'none'},{transform:'translateY(100%)'}],{duration:185,easing:'ease-in'});
+ exit.onfinish=()=>sheet.close();
+}
+sheet.addEventListener('cancel',event=>{event.preventDefault();closeSheet()});
+sheet.addEventListener('click',event=>{
+ if(event.target===sheet&&event.clientY<sheet.getBoundingClientRect().top)closeSheet();
+});
+function chooseDevice(){
+ sheetContent.innerHTML='<div class="search">'+icon('search')+'<input type="search" placeholder="Tên, mã hoặc #tag" aria-label="Tìm thiết bị cho mượn"></div><div id="choices"></div>';
+ const input=sheetContent.querySelector('input');
+ function choices(){
+  const key=input.value.toLowerCase().trim();
+  const found=items.filter(i=>remaining(i)>0&&[i.name,code(i),i.location,...i.tags.map(t=>'#'+t)].join(' ').toLowerCase().includes(key));
+  sheetContent.querySelector('#choices').innerHTML=found.map(i=>button('pick',image(i)+'<span class="copy"><strong>'+esc(i.name)+'</strong><small>'+esc(i.location)+' · '+code(i)+'</small></span><span class="status">Còn '+remaining(i)+'</span>',i.id,'row')).join('')||'<p>Không có thiết bị phù hợp để cho mượn.</p>';
+ }
+ input.oninput=choices;
+ choices();openSheet('Chọn thiết bị cho mượn');
+}
+function finishSheet(page,item){
+ const borrowing=page==='borrow';
+ const summary='<div class="context">'+code(item)+' · '+esc(item.location)+'<small>Còn '+remaining(item)+' / '+item.qty+' trong kho</small></div>';
+ if(borrowing){
+  sheetContent.querySelector('strong').insertAdjacentHTML('afterend',summary);
+  if(screen==='loans')sheetContent.querySelector('form').insertAdjacentHTML('beforeend',button('choose','Chọn thiết bị khác'));
+ }else sheetContent.insertAdjacentHTML('afterbegin',summary);
+ openSheet(borrowing?'Cho mượn':'Phiếu mượn');
+}
+function finishLoan(message){
+ sheet.close();
+ historyMode=false;
+ if(screen==='home'){list();main.querySelector('#stock-feedback').textContent=message;return}render(screen==='item'?'item':'loans',message);
+}
+window.addEventListener('pagehide',stopCamera);
+if(location.hash)history.replaceState(null,'',location.pathname);
+start();
+window.addEventListener('focus',sync);
+setInterval(sync,20000);
+</script></html>
